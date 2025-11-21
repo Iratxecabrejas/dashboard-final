@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Dashboard de Tareas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* --- ESTILOS GENERALES (La base) --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ecf0f3; /* Gris muy suave, profesional */
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1.main-title {
+            color: #2d3436;
+            margin-bottom: 30px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* --- CONTENEDOR DE LAS DOS LISTAS (GRID) --- */
+        .dashboard-container {
+            display: flex;
+            flex-wrap: wrap; /* Si no caben, se ponen una debajo de otra */
+            gap: 30px;       /* Espacio entre las tarjetas */
+            justify-content: center;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        /* --- LAS TARJETAS (CARDS) --- */
+        .card {
+            background: white;
+            border-radius: 15px;
+            width: 350px; /* Ancho de cada lista */
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08); /* Sombra suave elegante */
+            overflow: hidden; /* Para que la cabecera no se salga */
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- CABECERAS DE COLOR --- */
+        .card-header {
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .header-general { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); } /* Morado */
+        .header-work { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }    /* Rojo/Rosado */
+
+        .card-header h2 { margin: 0; font-size: 1.5em; }
+
+        /* --- LISTA DE ITEMS --- */
+        .card-body {
+            padding: 20px;
+            flex-grow: 1; /* Ocupa el espacio disponible */
+        }
+
+        .item {
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding: 12px 0;
+            transition: background 0.2s;
+        }
+        .item:hover { background-color: #fafafa; }
+        .item:last-child { border-bottom: none; }
+
+        input[type="checkbox"] {
+            margin-right: 15px;
+            cursor: pointer;
+            width: 18px; height: 18px;
+            accent-color: #764ba2; /* Color del check */
+        }
+
+        p { margin: 0; color: #555; font-size: 16px; }
+
+        /* --- FORMULARIO DE AÑADIR --- */
+        .card-footer {
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-top: 1px solid #eee;
+        }
+
+        .add-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            flex-grow: 1; /* Ocupa todo el ancho posible */
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        button.btn-add {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%; /* Botón redondo */
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+        
+        /* Colores de botones según la lista */
+        .btn-general { background-color: #764ba2; }
+        .btn-work { background-color: #f5576c; }
+
+        button.btn-add:hover { transform: scale(1.1); } /* Efecto zoom al pasar ratón */
+
+        /* --- ENLACE CUESTIONARIO --- */
+        .footer-link { margin-top: 40px; opacity: 0.6; }
+        .footer-link a { text-decoration: none; color: #333; }
+        .footer-link a:hover { text-decoration: underline; }
+
+    </style>
+</head>
+<body>
+
+    <h1 class="main-title">Mi Gestor de Tareas</h1>
+
+    <div class="dashboard-container">
+
+        <div class="card">
+            <div class="card-header header-general">
+                <h2>General</h2>
+            </div>
+            
+            <div class="card-body">
+                <% for(let item of generalItems) { %>
+                    <form action="/delete" method="post">
+                        <div class="item">
+                            <input type="checkbox" name="checkbox" value="<%= item %>" onChange="this.form.submit()">
+                            <p><%= item %></p>
+                            <input type="hidden" name="listName" value="General">
+                        </div>
+                    </form>
+                <% } %>
+            </div>
+
+            <div class="card-footer">
+                <form class="add-form" action="/" method="post">
+                    <input type="text" name="newItem" placeholder="Añadir tarea..." autocomplete="off" required>
+                    <button class="btn-add btn-general" type="submit" name="list" value="General">+</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header header-work">
+                <h2>Trabajo</h2>
+            </div>
+            
+            <div class="card-body">
+                <% for(let item of workItems) { %>
+                    <form action="/delete" method="post">
+                        <div class="item">
+                            <input type="checkbox" name="checkbox" value="<%= item %>" onChange="this.form.submit()">
+                            <p><%= item %></p>
+                            <input type="hidden" name="listName" value="Work">
+                        </div>
+                    </form>
+                <% } %>
+            </div>
+
+            <div class="card-footer">
+                <form class="add-form" action="/" method="post">
+                    <input type="text" name="newItem" placeholder="Tarea del trabajo..." autocomplete="off" required>
+                    <button class="btn-add btn-work" type="submit" name="list" value="Work">+</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>
